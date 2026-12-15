@@ -60,18 +60,18 @@ PAPER_CONFIGS = {
     "table1_shortest_path": ExperimentConfig(
         name="table1_shortest_path", problem="shortest_path", grid=(4, 4),
         input_dim=30, train_size=400, val_size=100, test_size=200,
-        corruption_rate=0.2, n_seeds=50,
+        corruption_rate=0.2, n_seeds=100,
         paper_ref="Table 1, column 'Shortest Path' (= Table 3, beta = 0.2)",
     ),
     "table1_nn_upstream": ExperimentConfig(
         name="table1_nn_upstream", problem="shortest_path", model="nn", grid=(5, 4),
         input_dim=30, train_size=200, val_size=100, test_size=200,
-        corruption_rate=0.3, n_seeds=50,
+        corruption_rate=0.3, n_seeds=100,
         paper_ref="Table 1, column 'NN Upstream'",
     ),
     "table2_sp_corruption": ExperimentConfig(
         name="table2_sp_corruption", problem="shortest_path", grid=(4, 4),
-        input_dim=30, train_size=400, val_size=100, test_size=200, n_seeds=50,
+        input_dim=30, train_size=400, val_size=100, test_size=200, n_seeds=100,
         sweep_param="corruption_rate", sweep_values=[0.1, 0.2, 0.3, 0.5],
         paper_ref="Table 3 and Figure 2",
     ),
@@ -126,7 +126,7 @@ PAPER_CONFIGS = {
     "misspecification": ExperimentConfig(
         name="misspecification", problem="shortest_path", grid=(4, 4),
         input_dim=30, train_size=400, val_size=100, test_size=200,
-        corruption_rate=0.2, n_seeds=50,
+        corruption_rate=0.2, n_seeds=100,
         sweep_param="deg", sweep_values=[1, 2, 4],
         paper_ref="Table 2",
     ),

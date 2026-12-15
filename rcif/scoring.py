@@ -9,9 +9,10 @@ SCHEMES = ("two_sided", "directed")
 
 
 def rcif_scores(model, solver: LPSolver, Z_train, y_train, Z_val, y_val,
-                scheme: str = "directed", damp: float = 1e-5) -> np.ndarray:
+                scheme: str = "directed", damp: float = 1e-5,
+                rule: str = "argmax") -> np.ndarray:
     """Psi_j for every training point (``two_sided``: fragile direction at every validation
-    point; ``directed``: entering direction at incorrect validation points)."""
+    point; ``directed``: entering direction, chosen by ``rule``, at incorrect validation points)."""
     if scheme not in SCHEMES:
         raise ValueError(f"scheme must be one of {SCHEMES}, got {scheme!r}")
     Z_train = np.asarray(Z_train, dtype=float)
@@ -31,7 +32,7 @@ def rcif_scores(model, solver: LPSolver, Z_train, y_train, Z_val, y_val,
         if correct or scheme == "two_sided":
             k = sol.fragile_direction()
         else:
-            k = sol.entering_direction(y_val[v])
+            k = sol.entering_direction(y_val[v], rule=rule)
         if k is None:
             continue
         sign = 1.0 if correct else -1.0

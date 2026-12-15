@@ -11,6 +11,7 @@ from rcif import LPSolver, LinearModel, TwoLayerNNRegressor, rcif_scores  # noqa
 from rcif.configs import ExperimentConfig  # noqa: E402
 from rcif.data import corrupt_cone_flip, make_random_lp  # noqa: E402
 from rcif.experiment import run_seed  # noqa: E402
+from rcif.lp import RULES  # noqa: E402
 
 
 @pytest.fixture(scope="module")
@@ -75,6 +76,26 @@ def test_rcif_sign_convention(problem):
     assert s.shape == (n,) and np.all(np.isfinite(s))
     s2 = rcif_scores(model, solver, Z, y, Z[:10], y[:10], scheme="two_sided")
     assert s2.shape == (n,)
+
+
+def test_entering_direction_rules(problem):
+    solver, theta_true = problem
+    rng = np.random.default_rng(4)
+    seen = 0
+    for _ in range(200):
+        c_hat, c = rng.standard_normal(theta_true.shape[0]), rng.standard_normal(theta_true.shape[0])
+        sol = solver.solve_with_basis(c_hat)
+        if sol is None or sol.same_cone(c):
+            continue
+        ks, m = sol.violating_directions(c), sol.margins()
+        if len(ks) < 2:
+            continue
+        seen += 1
+        pick = {r: sol.entering_direction(c, rule=r) for r in RULES}
+        assert set(pick.values()) <= set(ks.tolist())
+        assert m[pick["argmax"]] == m[ks].max() and m[pick["argmin"]] == m[ks].min()
+        assert pick["last"] == ks[-1] and sol.entering_direction(c) == pick["argmax"]
+    assert seen > 0
 
 
 def test_nn_influence_shape():

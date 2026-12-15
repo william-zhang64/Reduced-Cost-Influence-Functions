@@ -10,6 +10,7 @@ from scipy import sparse
 from scipy.sparse.linalg import spsolve
 
 RC_EPS = 1e-10
+RULES = ("argmax", "argmin", "last", "true_cost")
 
 
 @dataclass
@@ -35,11 +36,27 @@ class LPSolution:
         k = int(np.argmin(m))
         return k if np.isfinite(m[k]) else None
 
-    def entering_direction(self, c_true: np.ndarray) -> int | None:
-        """Direction scored at an incorrect validation point, or None."""
+    def violating_directions(self, c_true: np.ndarray) -> np.ndarray:
+        """Nonbasic directions with a finite predicted margin that the true cost violates."""
         m = self.margins()
-        ks = np.flatnonzero(np.isfinite(m) & (self.directions @ c_true < 0))
-        return int(ks[-1]) if len(ks) else None
+        return np.flatnonzero(np.isfinite(m) & (self.directions @ c_true < 0))
+
+    def entering_direction(self, c_true: np.ndarray, rule: str = "argmax") -> int | None:
+        """One true-cost-violating direction, or None. ``argmax`` (the paper's rule) / ``argmin``:
+        largest / smallest predicted margin; ``last``: largest index; ``true_cost``: most negative
+        normalised true reduced cost."""
+        if rule not in RULES:
+            raise ValueError(f"rule must be one of {RULES}, got {rule!r}")
+        ks = self.violating_directions(c_true)
+        if not len(ks):
+            return None
+        if rule == "last":
+            return int(ks[-1])
+        if rule == "true_cost":
+            d = self.directions[ks]
+            return int(ks[np.argmin((d @ c_true) / np.linalg.norm(d, axis=1))])
+        m = self.margins()[ks]
+        return int(ks[np.argmax(m) if rule == "argmax" else np.argmin(m)])
 
     def same_cone(self, c: np.ndarray) -> bool:
         """True if c lies in the optimality cone of this basis."""

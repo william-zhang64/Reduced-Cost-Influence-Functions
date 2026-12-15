@@ -30,24 +30,26 @@ def fit_rc_weight(model, solver, Z_train, y_train, Z_val, y_val, lam=0.05, **ext
 
 
 def fit_rcif_additive(model, solver, Z_train, y_train, Z_val, y_val,
-                      scheme="directed", phi=0.05, **extra):
-    """Weights p_j = max(1 + phi * Psi_j, 0), validation weight 1."""
+                      scheme="directed", phi=0.05, rule="argmax", **extra):
+    """Weights p_j = max(1 + phi * Psi_j, 0), validation weight max_j p_j."""
     model.fit(Z_train, y_train, warm_start=False)
-    s = rcif_scores(model, solver, Z_train, y_train, Z_val, y_val, scheme=scheme)
+    s = rcif_scores(model, solver, Z_train, y_train, Z_val, y_val, scheme=scheme, rule=rule)
     w = np.maximum(1.0 + phi * s, 0.0)
     Z, y = _stack(Z_train, y_train, Z_val, y_val)
-    return model.fit(Z, y, sample_weight=np.concatenate([w, np.ones(len(Z_val))]))
+    return model.fit(Z, y, sample_weight=np.concatenate([w, np.full(len(Z_val), w.max())]))
 
 
 def fit_rcif_exp_iterative(model, solver, Z_train, y_train, Z_val, y_val,
-                           scheme="directed", lam=0.05, n_iter=5, **extra):
+                           scheme="directed", lam=0.05, n_iter=5,
+                           rule="argmax", **extra):
     """Weights exp(lam * sum_t Psi^(t)) normalised to sum to n, validation weight max_j p_j."""
     model.fit(Z_train, y_train, warm_start=False)
     n = len(Z_train)
     Z, y = _stack(Z_train, y_train, Z_val, y_val)
     cumulative = np.zeros(n)
     for _ in range(n_iter):
-        cumulative += rcif_scores(model, solver, Z_train, y_train, Z_val, y_val, scheme=scheme)
+        cumulative += rcif_scores(model, solver, Z_train, y_train, Z_val, y_val, scheme=scheme,
+                                  rule=rule)
         w = np.exp(lam * cumulative)
         w = w / w.sum() * n
         model.fit(Z, y, sample_weight=np.concatenate([w, np.full(len(Z_val), w.max())]))
@@ -63,7 +65,7 @@ def fit_rcif_exp(model, solver, Z_train, y_train, Z_val, y_val,
 
 def fit_spo_influence(model, solver, Z_train, y_train, Z_val, y_val,
                       lr=0.01, n_iter=5, **extra):
-    """Weights p <- max(0, p - lr * Sigma) normalised to sum to n, validation weight 1."""
+    """Weights p <- max(0, p - lr * Sigma) normalised to sum to n, validation weight max_j p_j."""
     model.fit(Z_train, y_train, warm_start=False)
     n = len(Z_train)
     Z, y = _stack(Z_train, y_train, Z_val, y_val)
@@ -72,7 +74,7 @@ def fit_spo_influence(model, solver, Z_train, y_train, Z_val, y_val,
         d = spo_plus_influence_scores(model, solver, Z_train, y_train, Z_val, y_val)
         w = np.maximum(w - lr * d, 0.0)
         w = w / w.sum() * n if w.sum() > 0 else np.ones(n)
-        model.fit(Z, y, sample_weight=np.concatenate([w, np.ones(len(Z_val))]))
+        model.fit(Z, y, sample_weight=np.concatenate([w, np.full(len(Z_val), w.max())]))
     return model
 
 
