@@ -15,10 +15,10 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
 
-PAPER_ORDER = ["Iterative Exp. Directed", "Exp. Two-Sided", "Directed", "Unweighted",
+PAPER_ORDER = ["Iterative Exp. Directed", "Two-Sided", "Directed", "Unweighted",
                "RC Weight", "Validation Only", "SPO Influence Weight"]
 EXTRA_ORDER = ["Clean ERM (oracle)", "SPO+ Val Only", "SPO+ Finetune",
-               "Exp. Two-Sided (exp)", "Exp. Directed", "Iterative Exp. Two-Sided"]
+               "Exp. Two-Sided", "Exp. Directed", "Iterative Exp. Two-Sided"]
 ROBUST_ORDER = ["Iterative Exp. Directed", "Directed", "Unweighted", "Clean ERM (oracle)",
                 "Huber", "Trimmed ERM"]
 

@@ -21,6 +21,7 @@ scripts/
   make_figures.py     Figures 1 and 2
   paired_tests.py     paired significance tests for Table 1
   run_sensitivity.py  lambda x tau sensitivity grid
+  compare_rules.py    entering-direction rules at incorrect validation points, alignment gamma
 results/              per-seed results of every experiment in the paper
 tables/, figures/     built from results/ by the scripts above
 tests/                correctness tests
@@ -46,9 +47,9 @@ Each table has a configuration in `rcif/configs.py`; running one writes
 | config | table | seeds |
 |---|---|---|
 | `table1_random_lp` | Table 1, Random LP | 100 |
-| `table1_shortest_path` | Table 1, Shortest Path (= Table 3, β = 0.2) | 50 |
-| `table1_nn_upstream` | Table 1, NN Upstream | 50 |
-| `table2_sp_corruption` | Table 3, Figure 2 | 50 per β |
+| `table1_shortest_path` | Table 1, Shortest Path (= Table 3, β = 0.2) | 100 |
+| `table1_nn_upstream` | Table 1, NN Upstream | 100 |
+| `table2_sp_corruption` | Table 3, Figure 2 | 100 per β |
 | `table3_sp_valsize` | Table 4 (β = 0.2, \|V\| up to 200) | 100 per \|V\| |
 | `table3_sp_valsize_beta03` | Table 5, Figure 1 (β = 0.3) | 100 per \|V\| |
 | `table4_lp_corruption` | Table 6 | 100 per β |
@@ -56,12 +57,14 @@ Each table has a configuration in `rcif/configs.py`; running one writes
 | `table6_lp_adversarial` | Table 8, Random LP | 100 |
 | `table6_sp_adversarial` | Table 8, Shortest Path | 50 |
 | `robust_gaussian`, `directional` | Table 9 (Gaussian / directional corruption) | 50 |
-| `misspecification` | Table 2 (PyEPO degree sweep) | 50 per degree |
+| `misspecification` | Table 2 (PyEPO degree sweep) | 100 per degree |
 
 ```bash
 python scripts/run_experiment.py table1_shortest_path --additional-methods
 python scripts/run_experiment.py table3_sp_valsize --additional-methods     # all seven |V| values
 python scripts/run_sensitivity.py --lambdas 0.01 0.05 0.1 0.2 0.5 --taus 3 5 10 --seed-range 50 100   # held-out seeds
+python scripts/compare_rules.py table1_shortest_path --alignment            # rule comparison
+python scripts/compare_rules.py --table
 python scripts/make_tables.py --all-methods
 python scripts/paired_tests.py
 python scripts/make_figures.py
@@ -80,7 +83,7 @@ table/figure scripts can be run directly.
 | paper | code (`rcif.methods`) |
 |---|---|
 | Iterative Exp. Directed | `fit_rcif_exp_iterative(scheme="directed", lam=0.05, n_iter=5)` |
-| Exp. Two-Sided | `fit_rcif_additive(scheme="two_sided", phi=0.05)` |
+| Two-Sided | `fit_rcif_additive(scheme="two_sided", phi=0.05)` |
 | Directed | `fit_rcif_additive(scheme="directed", phi=0.05)` |
 | Unweighted | `fit_unweighted` |
 | RC Weight | `fit_rc_weight(lam=0.05)` |
@@ -90,6 +93,29 @@ table/figure scripts can be run directly.
 
 `--extra-methods` adds the single-round exponential two-sided / directed
 variants and iterative exponential two-sided.
+
+Every reweighting method except RC Weight gives each validation point the
+largest weight of any training point in the second-stage fit.
+
+### Entering-direction rule
+
+At an incorrect validation point the directed score uses one of the nonbasic
+directions that the true cost violates. The paper's rule is the one with the
+largest predicted normalised margin (`rule="argmax"`, the default of
+`LPSolution.entering_direction`, `rcif_scores` and the two RCIF fitting
+functions). `argmin`, `last` and `true_cost` are the alternatives
+compared in the appendix on the shortest-path setting of Table 1;
+`scripts/compare_rules.py` runs them.
+
+### Solver version
+
+The shipped results were produced with gurobipy 13.0.1. Random-LP results do
+not depend on the Gurobi version. The shortest-path LP is degenerate, so its
+optimal basis is not unique and other versions return a different basis at
+some validation points; RCIF regret values then differ slightly, while
+Unweighted and the baselines that do not use the basis are unchanged.
+The NN-upstream results are reproducible up to floating-point differences in
+training (a few seeds differ between runs; means agree to about 1e-4).
 
 ## Library use
 

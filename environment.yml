@@ -12,5 +12,5 @@ dependencies:
   - pip
   - pip:
       - torch>=2.3
-      - gurobipy>=11
+      - gurobipy==13.0.1
       - pyepo==1.1.1
