@@ -17,9 +17,9 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
 
-ORDER = ["Iterative Exp. Directed", "Exp. Two-Sided", "Directed", "Unweighted", "RC Weight",
+ORDER = ["Iterative Exp. Directed", "Two-Sided", "Directed", "Unweighted", "RC Weight",
          "Validation Only", "SPO Influence Weight", "Clean ERM (oracle)", "Huber", "Trimmed ERM",
-         "SPO+ Val Only", "SPO+ Finetune", "Exp. Two-Sided (exp)", "Exp. Directed",
+         "SPO+ Val Only", "SPO+ Finetune", "Exp. Two-Sided", "Exp. Directed",
          "Iterative Exp. Two-Sided"]
 
 

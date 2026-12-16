@@ -83,7 +83,7 @@ table/figure scripts can be run directly.
 | paper | code (`rcif.methods`) |
 |---|---|
 | Iterative Exp. Directed | `fit_rcif_exp_iterative(scheme="directed", lam=0.05, n_iter=5)` |
-| Exp. Two-Sided | `fit_rcif_additive(scheme="two_sided", phi=0.05)` |
+| Two-Sided | `fit_rcif_additive(scheme="two_sided", phi=0.05)` |
 | Directed | `fit_rcif_additive(scheme="directed", phi=0.05)` |
 | Unweighted | `fit_unweighted` |
 | RC Weight | `fit_rc_weight(lam=0.05)` |
@@ -104,10 +104,8 @@ directions that the true cost violates. The paper's rule is the one with the
 largest predicted normalised margin (`rule="argmax"`, the default of
 `LPSolution.entering_direction`, `rcif_scores` and the two RCIF fitting
 functions). `argmin`, `last` and `true_cost` are the alternatives
-compared in the appendix; `scripts/compare_rules.py` runs them and
-`results/rules/` holds the per-seed regret (100 seeds) and the in-sample
-alignment γ (50 seeds) in the shortest-path setting of Table 1, from which
-`tables/rules.tex` is built.
+compared in the appendix on the shortest-path setting of Table 1;
+`scripts/compare_rules.py` runs them.
 
 ### Solver version
 

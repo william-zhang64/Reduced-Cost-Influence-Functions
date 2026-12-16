@@ -86,7 +86,7 @@ def paper_methods() -> dict:
     return {
         "Iterative Exp. Directed": _bind(fit_rcif_exp_iterative, scheme="directed",
                                          lam=0.05, n_iter=5),
-        "Exp. Two-Sided": _bind(fit_rcif_additive, scheme="two_sided", phi=0.05),
+        "Two-Sided": _bind(fit_rcif_additive, scheme="two_sided", phi=0.05),
         "Directed": _bind(fit_rcif_additive, scheme="directed", phi=0.05),
         "Unweighted": fit_unweighted,
         "RC Weight": fit_rc_weight,
@@ -97,7 +97,7 @@ def paper_methods() -> dict:
 
 def extra_methods() -> dict:
     return {
-        "Exp. Two-Sided (exp)": _bind(fit_rcif_exp, scheme="two_sided", lam=0.05),
+        "Exp. Two-Sided": _bind(fit_rcif_exp, scheme="two_sided", lam=0.05),
         "Exp. Directed": _bind(fit_rcif_exp, scheme="directed", lam=0.05),
         "Iterative Exp. Two-Sided": _bind(fit_rcif_exp_iterative, scheme="two_sided",
                                           lam=0.05, n_iter=5),
